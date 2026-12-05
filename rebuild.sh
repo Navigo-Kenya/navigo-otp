@@ -15,14 +15,14 @@
 #      puts the previous graph back and restarts OTP
 #
 # Environment: OTP_DIR (/var/otp), OTP_CONTAINER (navigo-otp),
-#              OTP_BUILD_JAVA_OPTS (-Xmx6G -Xms1G -XX:+UseG1GC)
+#              OTP_BUILD_JAVA_OPTS (-Xmx12G -Xms2G -XX:+UseG1GC)
 set -euo pipefail
 
 OTP_DIR="${OTP_DIR:-/var/otp}"
 OTP_DATA="${OTP_DIR}/graphs/default"
 SERVE="${OTP_CONTAINER:-navigo-otp}"
 BUILDER="${SERVE}-build"
-JAVA_OPTS="${OTP_BUILD_JAVA_OPTS:--Xmx6G -Xms1G -XX:+UseG1GC}"
+JAVA_OPTS="${OTP_BUILD_JAVA_OPTS:--Xmx12G -Xms2G -XX:+UseG1GC}"
 GRAPH="${OTP_DATA}/graph.obj"
 GRAPH_BAK="${OTP_DATA}/graph.obj.bak"
 
