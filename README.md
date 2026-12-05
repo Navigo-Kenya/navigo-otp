@@ -48,8 +48,8 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
-      # From /var/otp/.env; the default fits the 8 GB production server
-      - JAVA_TOOL_OPTIONS=${OTP_JAVA_OPTS:--Xmx4G -Xms1G -XX:+UseG1GC}
+      # From /var/otp/.env; the default fits the 32 GB production server
+      - JAVA_TOOL_OPTIONS=${OTP_JAVA_OPTS:--Xmx8G -Xms2G -XX:+UseG1GC}
     volumes:
       - /var/otp/graphs/default:/var/opentripplanner
     command: --load
@@ -57,7 +57,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: ${OTP_MEM_LIMIT:-5g}
+          memory: ${OTP_MEM_LIMIT:-10g}
     networks:
       - navigo_net
 
@@ -68,14 +68,14 @@ services:
     profiles: ["build"]
     environment:
       # OTP is stopped during a build, so the build may use more
-      - JAVA_TOOL_OPTIONS=${OTP_BUILD_JAVA_OPTS:--Xmx6G -Xms1G -XX:+UseG1GC}
+      - JAVA_TOOL_OPTIONS=${OTP_BUILD_JAVA_OPTS:--Xmx12G -Xms2G -XX:+UseG1GC}
     volumes:
       - /var/otp/graphs/default:/var/opentripplanner
     command: --build --save
     deploy:
       resources:
         limits:
-          memory: ${OTP_BUILD_MEM_LIMIT:-7g}
+          memory: ${OTP_BUILD_MEM_LIMIT:-14g}
     networks:
       - navigo_net
 
@@ -319,7 +319,7 @@ On a build failure, or when the console cancels the publish (SIGTERM), it remove
 |---|---|---|
 | `OTP_DIR` | `/var/otp` | Where this repo is mounted |
 | `OTP_CONTAINER` | `navigo-otp` | The serve container |
-| `OTP_BUILD_JAVA_OPTS` | `-Xmx6G -Xms1G -XX:+UseG1GC` | Heap for the build (Kenya: 6 GB is enough) |
+| `OTP_BUILD_JAVA_OPTS` | `-Xmx12G -Xms2G -XX:+UseG1GC` | Heap for the build (Kenya needs about 6 GB; 12 GB leaves room for more regions) |
 
 Feeds published from the console are named `navigo-*.gtfs.zip`; each publish replaces all of them. Any other GTFS zip in `graphs/default` is moved to `graphs/default/unmanaged/` by the API before the build (OTP would otherwise load the same routes twice); set `OTP_EXCLUSIVE_FEEDS=false` in the API to keep them.
 
@@ -401,7 +401,7 @@ Navigo is built to expand across Kenya and East Africa:
 1. **Adding a new Kenyan city (e.g. Mombasa, Kisumu, Eldoret):** No OSM change is needed because `kenya-latest.osm.pbf` and `kenya-intercity.gtfs.zip` already cover the country. Simply export the new urban feed (e.g. `mombasa-urban.gtfs.zip`) into `/var/otp/graphs/default/` and rebuild.
 2. **Adding a new country:** Download or merge the relevant OSM `.pbf` extract from Geofabrik into `/var/otp/graphs/default/` (remove old standalone `.pbf` files if replaced by a merged regional extract) and drop in the corresponding `*.gtfs.zip` feeds.
 3. **Rebuild the graph:** Run `/var/otp/rebuild.sh` or trigger **Export & Sync** from the console.
-4. **Adjust JVM memory:** the image reads `JAVA_TOOL_OPTIONS` (not `JAVA_OPTS`). In production, set it in `/var/otp/.env` (Compose fills `docker-compose.prod.yml` from it): `OTP_JAVA_OPTS` and `OTP_MEM_LIMIT` for serving, `OTP_BUILD_JAVA_OPTS` and `OTP_BUILD_MEM_LIMIT` for a manual `otp-build`. The console's publish builds through `rebuild.sh`, whose heap is `OTP_BUILD_JAVA_OPTS` in the **API's** `.env`. Defaults fit the 8 GB CPX32 (serve 4 GB; build 6 GB, with OTP stopped). Larger extracts, elevation and concurrency need more:
+4. **Adjust JVM memory:** the image reads `JAVA_TOOL_OPTIONS` (not `JAVA_OPTS`). In production, set it in `/var/otp/.env` (Compose fills `docker-compose.prod.yml` from it): `OTP_JAVA_OPTS` and `OTP_MEM_LIMIT` for serving, `OTP_BUILD_JAVA_OPTS` and `OTP_BUILD_MEM_LIMIT` for a manual `otp-build`. The console's publish builds through `rebuild.sh`, whose heap is `OTP_BUILD_JAVA_OPTS` in the **API's** `.env`. Defaults fit the 32 GB production server, which also runs the API, PostgreSQL, Redis and Valhalla (serve 8 GB in a 10 GB container; build 12 GB, with OTP stopped; see the memory budget in the api's `DEPLOYMENT.md`). On a host that runs OTP alone, or a smaller one, use the table:
 
    | Scope / Server Tier | Recommended options | Notes |
    |---------------------|-------------------------|-------|
