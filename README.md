@@ -120,7 +120,7 @@ graph.obj  ──►  [--load]  ──►  HTTP :8080
 ## OTP 2.10: what changed from 2.4
 
 - **API:** the REST `/otp/routers/default/plan` endpoint no longer exists (404). Clients use the **GTFS GraphQL API** at `POST /otp/gtfs/v1` (`planConnection`); navigo-api's `OtpClient` does this. `GET /otp` still answers for health checks.
-- **Config format:** `router-config.json` uses nested preferences (`walk.speed`, `walk.reluctance`, `walk.boardCost`, `bicycle.triangle`…). `maxTransfers`, `matchBusRoutesToStreets` and `stationTransfers` were removed. `searchWindow` is **PT30M**: the old PT6H made transit searches take 25–46 s.
+- **Config format:** `router-config.json` uses nested preferences (`walk.speed`, `walk.reluctance`, `walk.boardCost`, `bicycle.triangle`…). `maxTransfers`, `matchBusRoutesToStreets` and `stationTransfers` were removed. There is no fixed `searchWindow`: `transit.dynamicSearchWindow` sizes it from the trip (30 min + 0.1 × the shortest travel time, rounded to 10 min, at most 3 h), so a city trip searches 30–40 min and Nairobi → Mombasa about 1 h. The old PT6H made transit searches take 25–46 s. The api pages for later departures (`pagingSearchWindowAdjustments` widens the next page after an empty one: +4 h, +2 h after one result, +1 h after two).
 - **Isochrones:** the travel-time/isochrone API was removed; walk-sheds now come from Valhalla (`navigo-valhalla`).
 - **Graphs:** a 2.4 `graph.obj` can't be loaded by 2.10, so rebuild after upgrading.
 

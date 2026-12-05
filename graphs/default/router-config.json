@@ -1,12 +1,25 @@
 {
-  "configVersion": "navigo-kenya-router-v3",
+  "configVersion": "navigo-kenya-router-v4",
   "server": {
     "apiProcessingTimeout": "PT15S"
+  },
+  "transit": {
+    "dynamicSearchWindow": {
+      "minWindow": "PT30M",
+      "maxWindow": "PT3H",
+      "minTransitTimeCoefficient": 0.1,
+      "minWaitTimeCoefficient": 0.0,
+      "stepMinutes": 10
+    },
+    "pagingSearchWindowAdjustments": [
+      "PT4H",
+      "PT2H",
+      "PT1H"
+    ]
   },
   "routingDefaults": {
     "locale": "en_KE",
     "numItineraries": 8,
-    "searchWindow": "PT30M",
     "streetRoutingTimeout": "PT5S",
     "itineraryFilters": {
       "removeItinerariesWithSameRoutesAndStops": true
